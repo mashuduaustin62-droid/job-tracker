@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jarvis Job &amp; Money Ledger</title>
+<meta name="claude:search" content="A job and money tracker with a dark sci-fi look. Add jobs with deadlines and pay, then split each payment into spending, school, savings and investment pots.">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#02070d;--pan:rgba(8,26,42,.78);--pan2:rgba(12,40,62,.7);--ln:rgba(77,232,255,.28);--cy:#4de8ff;--cy2:#1f9fbf;--tx:#d6f4fb;--mu:#7fa8b8;--am:#ffb347;--red:#ff5a5f;--grn:#5dffb0}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;color:var(--tx);font:17px/1.4 Rajdhani,"Segoe UI",system-ui,sans-serif;max-width:680px;margin-inline:auto;padding:0 14px 40px;min-height:100vh;
+background:radial-gradient(ellipse at 50% -10%,rgba(31,159,191,.25),transparent 60%),linear-gradient(rgba(77,232,255,.045) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgba(77,232,255,.045) 1px,transparent 1px) 0 0/34px 34px}
+h1,h2,.num{font-family:Orbitron,"Arial Narrow",system-ui,sans-serif}
+h1{font-size:22px;letter-spacing:.14em;margin:0;color:var(--cy);text-shadow:0 0 12px rgba(77,232,255,.6)}
+h2{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--cy);margin:0 0 10px;font-weight:500}
+header{display:flex;align-items:center;gap:16px;padding:20px 0 8px}
+header p{margin:4px 0 0;color:var(--mu);font-size:14px}
+.rx{position:relative;width:64px;height:64px;flex:none}
+.rx i{position:absolute;border-radius:50%;inset:0;border:2px solid var(--cy)}
+.rx i:nth-child(1){border-style:dashed;animation:sp 14s linear infinite;opacity:.7}
+.rx i:nth-child(2){inset:9px;border-color:var(--cy2);border-top-color:transparent;border-bottom-color:transparent;animation:sp 6s linear infinite reverse}
+.rx i:nth-child(3){inset:21px;background:radial-gradient(circle,#fff 0%,var(--cy) 45%,transparent 75%);border:0;box-shadow:0 0 22px 6px rgba(77,232,255,.7)}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.rx i{animation:none!important}}
+section{position:relative;background:var(--pan);border:1px solid var(--ln);padding:14px;margin:14px 0;backdrop-filter:blur(3px)}
+section::before,section::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--cy);pointer-events:none}
+section::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+section::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.pots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pot{background:var(--pan2);border:1px solid var(--ln);padding:10px}
+.pot b{display:block;font-weight:600;font-size:16px}
+.pot small{color:var(--mu);font-size:13px}
+.pot .v{font-family:Orbitron,sans-serif;font-size:19px;color:var(--cy);margin:4px 0 6px;text-shadow:0 0 10px rgba(77,232,255,.45)}
+.bar{height:5px;background:rgba(77,232,255,.12);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cy2),var(--cy));box-shadow:0 0 8px var(--cy)}
+.note{color:var(--mu);font-size:14px;margin:6px 0 0}
+.warn{color:var(--am)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 130px;min-width:0}
+label{display:block;font-size:14px;color:var(--mu);margin:9px 0 3px}
+input,select{width:100%;background:rgba(2,7,13,.8);color:var(--tx);border:1px solid var(--ln);padding:10px;font:inherit;border-radius:0}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--cy);outline-offset:1px}
+button{font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--cy2);background:transparent;color:var(--cy);padding:9px 12px;border-radius:0}
+button:hover{background:rgba(77,232,255,.12)}
+button.go{width:100%;margin-top:12px;padding:12px;background:var(--cy);color:#02070d;border-color:var(--cy);font-family:Orbitron,sans-serif;letter-spacing:.1em;font-size:14px;box-shadow:0 0 16px rgba(77,232,255,.45)}
+button.go:disabled{opacity:.35;box-shadow:none;cursor:not-allowed}
+button.sm{padding:6px 10px;font-size:14px}
+.job{background:var(--pan2);border:1px solid var(--ln);border-left:3px solid var(--cy);padding:11px;margin-top:8px}
+.job.late{border-left-color:var(--red)}
+.job.done{opacity:.55;border-left-color:var(--grn)}
+.job.unc{border-left-color:var(--am);border-style:dashed;border-left-style:solid}
+.tag.amb{color:var(--am);border-color:var(--am)}
+.job .row{margin-bottom:8px}
+.job .t{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:18px}
+.job .t .num{font-size:14px;color:var(--cy)}
+.job .m{color:var(--mu);font-size:14px;margin:3px 0 8px}
+.job .acts{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:13px;padding:1px 8px;border:1px solid var(--ln)}
+.tag.ok{color:var(--grn);border-color:var(--grn)}
+.tag.bad{color:var(--red);border-color:var(--red)}
+.log div{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.log div:last-child{border:0}
+.pos{color:var(--grn)}.neg{color:var(--red)}
+.empty{color:var(--mu);text-align:center;padding:14px 0;margin:0}
+#ov{position:fixed;inset:0;background:rgba(2,7,13,.88);display:none;align-items:flex-end;justify-content:center;z-index:9}
+#ov.on{display:flex}
+#sheet{background:#06182a;border:1px solid var(--cy);box-shadow:0 0 30px rgba(77,232,255,.3);width:100%;max-width:680px;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto}
+</style>
+</head>
+<body>
+<header>
+  <div class="rx" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div><h1>JARVIS LEDGER</h1><p>All systems online. Every rand gets a job.</p></div>
+</header>
+
+<section>
+  <h2>Money pots</h2>
+  <div class="pots" id="pots"></div>
+  <div class="bar" style="margin-top:12px"><i id="tfb"></i></div>
+  <p class="note" id="tfn"></p>
+</section>
+
+<section>
+  <h2>New job</h2>
+  <label for="jn">Job</label><input id="jn" placeholder="What needs doing?" maxlength="80">
+  <div class="row"><div><label for="jd">Deadline date</label><input id="jd" type="date"></div>
+  <div><label for="jt">Deadline time</label><input id="jt" type="time" value="17:00"></div></div>
+  <div class="row"><div><label for="jc">Job status</label><select id="jc"><option value="1">Confirmed</option><option value="0">Unconfirmed</option></select></div>
+  <div><label for="jp">Price</label><select id="jp"><option value="1">Confirmed</option><option value="0">Not confirmed yet</option></select></div></div>
+  <label for="ja">Pay (R), or your estimate</label><input id="ja" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0">
+  <p class="note warn" id="je"></p>
+  <button class="go" id="addJob">ADD JOB</button>
+</section>
+
+<section>
+  <h2>Active jobs</h2>
+  <p class="note" id="sum" style="margin:0 0 4px"></p>
+  <div id="jobs"></div>
+</section>
+
+<section>
+  <h2>Spend or move money</h2>
+  <div class="row"><div><label for="sf">From</label><select id="sf"></select></div>
+  <div><label for="st">To</label><select id="st"></select></div></div>
+  <div class="row"><div><label for="sa">Amount (R)</label><input id="sa" type="number" inputmode="decimal" min="0" step="0.01"></div>
+  <div><label for="sn">What for</label><input id="sn" placeholder="Note" maxlength="60"></div></div>
+  <p class="note warn" id="se"></p>
+  <button class="go" id="spend">RECORD IT</button>
+</section>
+
+<section>
+  <h2>Pot history</h2>
+  <div class="log" id="log"></div>
+</section>
+
+<p class="note">Your data stays in this browser on this device. Clearing browser data erases it.</p>
+
+<div id="ov"><div id="sheet">
+  <h2>Split this payment</h2>
+  <p class="note" id="sp-info"></p>
+  <div id="sp-fields"></div>
+  <p class="note" id="sp-left"></p>
+  <button class="go" id="sp-ok">SPLIT IT</button>
+  <button class="sm" id="sp-x" style="width:100%;margin-top:8px">Cancel</button>
+</div></div>
+
+<script>
+var KEY="jarvis-v1";
+var POTS=[["spend","Spending","Account 1"],["school","School 2027","Account 2"],["save","Savings","Account 3"],["invest","Tax-free invest","Separate account"]];
+var PRE={spend:30,school:50,save:10,invest:10};
+var LIMIT=46000;
+var S={jobs:[],bal:{spend:0,school:0,save:0,invest:0},log:[]};
+try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.jobs)S=d}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function R(n){n=Math.round(n*100)/100;return"R"+n.toLocaleString("en-ZA",{minimumFractionDigits:0,maximumFractionDigits:2})}
+function pname(k){for(var i=0;i<POTS.length;i++)if(POTS[i][0]===k)return POTS[i][1];return"Spent"}
+function dueOf(j){return new Date(j.date+"T"+(j.time||"23:59"))}
+function left(j){
+  var ms=dueOf(j)-Date.now(),late=ms<0,a=Math.abs(ms),m=Math.floor(a/60000),h=Math.floor(m/60),dd=Math.floor(h/24);
+  var t=dd>0?dd+"d "+(h%24)+"h":h>0?h+"h "+(m%60)+"m":m+"m";
+  return{late:late,txt:late?"Overdue by "+t:t+" left"}
+}
+function taxStart(){var n=new Date(),y=n.getMonth()>=2?n.getFullYear():n.getFullYear()-1;return new Date(y,2,1).getTime()}
+function render(){
+  var tot=0;POTS.forEach(function(p){tot+=S.bal[p[0]]});
+  $("pots").innerHTML=POTS.map(function(p){var w=tot>0?Math.max(0,S.bal[p[0]])/tot*100:0;return'<div class="pot"><b>'+p[1]+'</b><small>'+p[2]+'</small><div class="v">'+R(S.bal[p[0]])+'</div><div class="bar"><i style="width:'+w+'%"></i></div></div>'}).join("");
+  var ts=taxStart(),inv=0;S.log.forEach(function(l){if(l.pot==="invest"&&l.amt>0&&l.t>=ts)inv+=l.amt});
+  var pc=Math.min(100,inv/LIMIT*100);$("tfb").style.width=pc+"%";
+  $("tfn").innerHTML="Tax-free limit this tax year: "+R(inv)+" of "+R(LIMIT)+(pc>=80?' <span class="warn">You are close to the yearly limit.</span>':"");
+  var js=S.jobs.slice().sort(function(a,b){return a.done-b.done||dueOf(a)-dueOf(b)});
+  var pend=S.jobs.filter(function(j){return!j.done}).length,unc=S.jobs.filter(function(j){return j.conf===false&&!j.done}).length,owed=S.jobs.filter(function(j){return!j.split&&j.pconf!==false}).reduce(function(s,j){return s+j.amt},0),est=S.jobs.filter(function(j){return j.pconf===false}).reduce(function(s,j){return s+j.amt},0);
+  $("sum").textContent=S.jobs.length?pend+" pending ("+unc+" unconfirmed). Ready to split: "+R(owed)+". Price still unconfirmed: about "+R(est)+".":"";
+  $("jobs").innerHTML=js.length?js.map(function(j){
+    var c=left(j),late=!j.done&&c.late,uc=j.conf===false,pp=j.pconf===false;
+    return'<div class="job'+(late?" late":"")+(j.done?" done":"")+(uc?" unc":"")+'"><div class="t"><span>'+esc(j.name)+'</span><span class="num">'+(pp?"~":"")+R(j.amt)+'</span></div>'+
+    '<div class="m">'+dueOf(j).toLocaleString("en-ZA",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+' &nbsp;<span class="tag'+(j.done?" ok":late?" bad":"")+'">'+(j.done?"Done":c.txt)+'</span> <span class="tag'+(uc?" amb":" ok")+'">'+(uc?"Unconfirmed":"Confirmed")+'</span> <span class="tag'+(pp?" amb":" ok")+'">'+(pp?"Price pending":"Price confirmed")+'</span> <span class="tag'+(j.split?" ok":"")+'">'+(j.split?"Split":"Not split")+'</span></div>'+(pp?'<div class="row"><input id="pi'+j.id+'" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Final price (R)" value="'+(j.amt||"")+'"><button class="sm" data-a="price" data-i="'+j.id+'">Confirm price</button></div>':"")+
+    '<div class="acts"><button class="sm" data-a="done" data-i="'+j.id+'">'+(j.done?"Reopen":"Mark done")+'</button>'+'<button class="sm" data-a="conf" data-i="'+j.id+'">'+(uc?"Confirm job":"Mark unconfirmed")+'</button>'+(j.split||pp?"":'<button class="sm" data-a="split" data-i="'+j.id+'">Split payment</button>')+'<button class="sm" data-a="del" data-i="'+j.id+'">Delete</button></div></div>'
+  }).join(""):'<p class="empty">No jobs yet. Add your first one above.<br><button class="sm" data-a="demo">Load sample jobs</button></p>';
+  var opts=POTS.map(function(p){return'<option value="'+p[0]+'">'+p[1]+" ("+p[2]+")</option>"}).join("");
+  var f=$("sf").value,t=$("st").value;$("sf").innerHTML=opts;$("st").innerHTML='<option value="out">Spent (leaves my pots)</option>'+opts;
+  if(f)$("sf").value=f;if(t)$("st").value=t;
+  $("log").innerHTML=S.log.length?S.log.slice(0,25).map(function(l){return'<div><span>'+new Date(l.t).toLocaleDateString("en-ZA",{day:"numeric",month:"short"})+" "+esc(pname(l.pot))+": "+esc(l.note)+'</span><b class="'+(l.amt>0?"pos":"neg")+'">'+(l.amt>0?"+":"-")+R(Math.abs(l.amt))+'</b></div>'}).join(""):'<p class="empty">Nothing yet. Split a payment to start your history.</p>'
+}
+$("addJob").onclick=function(){
+  var n=$("jn").value.trim(),dt=$("jd").value,a=parseFloat($("ja").value)||0;
+  if(!n||!dt){$("je").textContent="Add a job name and a deadline date.";return}
+  $("je").textContent="";
+  var pk=$("jp").value==="1";S.jobs.push({id:Date.now(),name:n,date:dt,time:$("jt").value||"23:59",amt:a,conf:$("jc").value==="1",pconf:pk,done:false,split:pk&&a===0});
+  save();$("jn").value="";$("ja").value="";render()
+};
+var cur=null;
+$("jobs").onclick=function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.a==="demo"){[["Sample: flyer text for a lodge",2,350],["Sample: maths tutoring session",5,150]].forEach(function(s,i){var d=new Date(Date.now()+s[1]*864e5);S.jobs.push({id:Date.now()+i,name:s[0],date:d.toISOString().slice(0,10),time:"17:00",amt:s[2],conf:true,pconf:true,done:false,split:false})});save();render();return}
+  var id=+b.dataset.i,j=S.jobs.filter(function(x){return x.id===id})[0];if(!j)return;
+  if(b.dataset.a==="done"){j.done=!j.done;save();render()}
+  else if(b.dataset.a==="conf"){j.conf=j.conf===false;save();render()}
+  else if(b.dataset.a==="price"){var v=parseFloat(($("pi"+id)||{}).value);if(!(v>=0)){b.textContent="Enter the price first";return}j.amt=v;j.pconf=true;if(v===0)j.split=true;save();render()}
+  else if(b.dataset.a==="del"){if(b.dataset.sure){S.jobs=S.jobs.filter(function(x){return x.id!==id});save();render()}else{b.dataset.sure="1";b.textContent="Tap again to delete"}}
+  else openSplit(j)
+};
+function openSplit(j){
+  cur=j;$("sp-info").textContent=j.name+": "+R(j.amt)+". Default split is 30% spending, 50% school, 10% savings, 10% invest. Change any amount.";
+  var rest=j.amt,h="";
+  POTS.forEach(function(p,i){var v=i<3?Math.round(j.amt*PRE[p[0]])/100:Math.round(rest*100)/100;if(i<3)rest-=v;
+    h+='<label for="sp'+i+'">'+p[1]+" ("+p[2]+')</label><input id="sp'+i+'" type="number" inputmode="decimal" min="0" step="0.01" value="'+v+'">'});
+  $("sp-fields").innerHTML=h;POTS.forEach(function(p,i){$("sp"+i).oninput=chk});chk();$("ov").classList.add("on")
+}
+function chk(){
+  var s=0;POTS.forEach(function(p,i){s+=parseFloat($("sp"+i).value)||0});
+  var r=Math.round((cur.amt-s)*100)/100;
+  $("sp-left").innerHTML=r===0?"Every rand has a job.":'<span class="warn">'+(r>0?R(r)+" still without a job.":R(-r)+" more than the payment.")+"</span>";
+  $("sp-ok").disabled=r!==0
+}
+$("sp-x").onclick=function(){$("ov").classList.remove("on")};
+$("sp-ok").onclick=function(){
+  POTS.forEach(function(p,i){var v=Math.round((parseFloat($("sp"+i).value)||0)*100)/100;
+    if(v>0){S.bal[p[0]]+=v;S.log.unshift({t:Date.now(),pot:p[0],amt:v,note:cur.name})}});
+  cur.split=true;save();$("ov").classList.remove("on");render()
+};
+$("spend").onclick=function(){
+  var f=$("sf").value,t=$("st").value,a=Math.round((parseFloat($("sa").value)||0)*100)/100,n=$("sn").value.trim()||"No note";
+  if(a<=0){$("se").textContent="Enter an amount above zero.";return}
+  if(a>S.bal[f]){$("se").textContent="Not enough in "+pname(f)+". It holds "+R(S.bal[f])+".";return}
+  if(f===t){$("se").textContent="Pick two different pots.";return}
+  $("se").textContent="";S.bal[f]-=a;S.log.unshift({t:Date.now(),pot:f,amt:-a,note:n});
+  if(t!=="out"){S.bal[t]+=a;S.log.unshift({t:Date.now(),pot:t,amt:a,note:n})}
+  save();$("sa").value="";$("sn").value="";render()
+};
+setInterval(render,60000);
+render();
+</script>
+</body>
+</html>
